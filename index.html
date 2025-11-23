@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FynAI</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#111;color:#eee;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+    #chat{width:320px;height:400px;border:1px solid #555;display:flex;flex-direction:column}
+    #messages{flex:1;padding:10px;overflow-y:auto}
+    .user{text-align:right;color:#7af}
+    .bot{text-align:left;color:#afa}
+    #inputArea{display:flex;border-top:1px solid #555}
+    #inputBox{flex:1;padding:8px;border:none;background:#222;color:#eee}
+    #sendBtn{padding:8px 12px;border:none;background:#28a745;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="chat">
+    <div id="messages"></div>
+    <div id="inputArea">
+      <input id="inputBox" placeholder="Type here..." autocomplete="off"/>
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+  <script>
+    const botName = 'FynAI';
+    const msgs = document.getElementById('messages');
+    const box  = document.getElementById('inputBox');
+    const btn  = document.getElementById('sendBtn');
+
+    // Memory key
+    const MEMORY_KEY = 'fynai_color';
+
+    // Tiny AI brain
+    function reply(userText){
+      const low = userText.toLowerCase();
+      const savedColor = localStorage.getItem(MEMORY_KEY);
+
+      // Already knows color
+      if (savedColor){
+        if (low.includes('favorite color') || low.includes('what is my')){
+          return `Your favorite color is ${savedColor}.`;
+        }
+        if (low.includes('clear') && low.includes('memory')){
+          localStorage.removeItem(MEMORY_KEY);
+          return 'Memory cleared. What is your favorite color?';
+        }
+        return "Ask me about your favorite color or say 'clear memory' to reset.";
+      }
+
+      // Does not know color yet
+      if (low.includes('hi') || low.includes('hello')){
+        return 'Hello! What\'s your favorite color?';
+      }
+      // Try to capture a color word
+      const colors = ['red','blue','green','yellow','purple','orange','pink','black','white','brown'];
+      for (let c of colors){
+        if (low.includes(c)){
+          localStorage.setItem(MEMORY_KEY, c);
+          return `Got it. I\'ll remember your favorite color is ${c}.`;
+        }
+      }
+      return "I don\'t know that color. Tell me your favorite color (e.g., blue).";
+    }
+
+    // Display helpers
+    function addMsg(who, text){
+      const div = document.createElement('div');
+      div.className = who;
+      div.textContent = (who==='user'?'You':botName)+': '+text;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    // Send on button click
+    btn.onclick = ()=>{
+      const txt = box.value.trim();
+      if(!txt) return;
+      addMsg('user', txt);
+      addMsg('bot', reply(txt));
+      box.value='';
+    };
+
+    // Send on Enter key
+    box.addEventListener('keyup', e=>{
+      if(e.key==='Enter') btn.onclick();
+    });
+
+    // Greet on first load
+    window.onload = ()=>{
+      box.focus();
+      addMsg('bot', 'Hi, I\'m FynAI. What\'s your favorite color?');
+    };
+  </script>
+</body>
+</html>
